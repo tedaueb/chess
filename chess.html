@@ -303,6 +303,78 @@
             'P': '♙', 'R': '♖', 'N': '♘', 'B': '♗', 'Q': '♕', 'K': '♔'
         };
 
+        const FUNNY_MESSAGES = {
+            captured: [
+                "💀 Ouch! That piece got DESTROYED!",
+                "🎭 Betrayed by your own strategy!",
+                "😱 Did not see that coming!",
+                "🔥 That was HOT!",
+                "💥 BOOM! Piece obliterated!",
+                "🤡 You just got played!",
+                "😬 Yikes... that hurt!",
+                "⚡ SHOCKED by that move!",
+                "🍖 Your piece just got EATEN!",
+                "👻 That piece had a family!",
+                "🎪 The circus is in town!",
+                "😵 See you in the shadow realm!",
+            ],
+            check: [
+                "⚠️ OH NO! You're in CHECK!",
+                "🚨 ALERT ALERT! Check incoming!",
+                "😰 Your king is sweating...",
+                "🏃 RUN, KING, RUN!",
+                "💨 That was close!",
+                "👑 The king is in DANGER!",
+            ],
+            checkmate: [
+                "🏆 GG! CHECKMATE! Game Over!",
+                "👑 The king has fallen! Respect!",
+                "🎉 CHECKMATE! You got owned!",
+                "💎 That was LEGENDARY!",
+                "🎊 CHECKMATE! What a game!",
+                "🔞 CHECKMATE! No escape!",
+            ],
+            stalemate: [
+                "🤝 STALEMATE! Neither side wins. Draw!",
+                "😐 Boring! Both players are stuck!",
+                "🎭 STALEMATE! The drama ends in a draw!",
+                "🚫 Nobody wins, but nobody loses... weird!",
+            ],
+            greatMove: [
+                "🧠 BIG BRAIN MOVE!",
+                "🎯 That's some 4D chess!",
+                "😎 Smooth as butter!",
+                "🔮 You're a chess wizard!",
+                "⭐ MASTERCLASS!",
+            ],
+            badMove: [
+                "😬 Ummmm... sure, that works!",
+                "🤔 Are you okay?",
+                "💀 RIP your piece",
+                "🙃 That was... interesting!",
+            ]
+        };
+
+        const PIECE_NAMES = {
+            'p': 'Pawn (the cannon fodder)',
+            'P': 'Pawn (the brave one)',
+            'r': 'Rook (the tank)',
+            'R': 'Rook (the wall)',
+            'n': 'Knight (the zoomer)',
+            'N': 'Knight (the acrobat)',
+            'b': 'Bishop (the diagonalist)',
+            'B': 'Bishop (the holy one)',
+            'q': 'Queen (the BOSS)',
+            'Q': 'Queen (the LEGEND)',
+            'k': 'King (runs away a lot)',
+            'K': 'King (runs away A LOT)',
+        };
+
+        function getRandomMessage(category) {
+            const messages = FUNNY_MESSAGES[category];
+            return messages[Math.floor(Math.random() * messages.length)];
+        }
+
         class ChessGame {
             constructor() {
                 this.board = [];
@@ -379,6 +451,7 @@
                 this.moveHistory = [];
                 this.gameOver = false;
                 this.gameOverReason = '';
+                this.lastFunnyMessage = '';
             }
 
             getPieceColor(piece) {
@@ -658,12 +731,17 @@
                 this.selectedSquare = null;
                 this.validMoves = [];
 
+                // Add funny message for captures
+                if (targetPiece) {
+                    this.lastFunnyMessage = getRandomMessage('captured');
+                }
+
                 if (this.isCheckmate()) {
                     this.gameOver = true;
-                    this.gameOverReason = `Checkmate! ${this.currentPlayer === 'white' ? 'Black' : 'White'} wins!`;
+                    this.gameOverReason = `${getRandomMessage('checkmate')} ${this.currentPlayer === 'white' ? 'Black' : 'White'} wins!`;
                 } else if (this.isStalemate()) {
                     this.gameOver = true;
-                    this.gameOverReason = "Stalemate! It's a draw.";
+                    this.gameOverReason = getRandomMessage('stalemate');
                 }
 
                 this.currentPlayer = this.currentPlayer === 'white' ? 'black' : 'white';
@@ -768,6 +846,7 @@
                             const pieceElement = document.createElement('div');
                             pieceElement.className = 'piece';
                             pieceElement.textContent = PIECES[piece];
+                            pieceElement.title = PIECE_NAMES[piece];
                             square.appendChild(pieceElement);
                         }
 
@@ -786,8 +865,12 @@
                     statusEl.textContent = this.gameOverReason;
                     statusEl.className = 'game-status checkmate';
                 } else if (this.isPlayerInCheck()) {
-                    statusEl.textContent = `${this.currentPlayer.charAt(0).toUpperCase() + this.currentPlayer.slice(1)} is in Check!`;
+                    statusEl.textContent = getRandomMessage('check');
                     statusEl.className = 'game-status check';
+                } else if (this.lastFunnyMessage) {
+                    statusEl.textContent = this.lastFunnyMessage;
+                    statusEl.className = 'game-status';
+                    this.lastFunnyMessage = '';
                 } else {
                     statusEl.textContent = '';
                     statusEl.className = 'game-status';
